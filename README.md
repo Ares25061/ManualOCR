@@ -1,93 +1,145 @@
-# ManualOCR Python
+# ManualOCR
 
-Python-only версия сервиса для распознавания рукописных сканов через `TrOCR` и модель `cyrillic-trocr/trocr-handwritten-cyrillic`.
+Локальное веб-приложение на Python для распознавания рукописных сканов через `TrOCR` и модель `cyrillic-trocr/trocr-handwritten-cyrillic`.
 
-## Что есть в проекте
+## Что делает проект
 
-- загрузка изображений через веб-интерфейс;
-- локальное распознавание через Hugging Face `TrOCR`;
-- хранение сканов, статуса обработки и текста в SQLite;
-- превью скана, результат распознавания и история последних обработок;
-- тот же пользовательский сценарий, что и в Laravel-версии, но полностью на Python.
+- принимает изображение через веб-интерфейс;
+- запускает локальный OCR без внешнего API;
+- показывает превью и распознанный текст;
+- хранит документы и результаты в SQLite.
 
-## Почему проект легче организовать
+## Что в репозитории
 
-- здесь нет `vendor`, `node_modules` и PHP-обвязки;
-- модельный кеш по умолчанию можно хранить вне папки проекта;
-- при желании виртуальное окружение тоже можно держать вне репозитория.
+В репозитории лежат только исходники и служебные файлы проекта:
 
-Важно: сама модель `TrOCR` и `torch` всё равно остаются самыми тяжёлыми частями, так что полный размер зависит в основном от Python-зависимостей и кеша Hugging Face, а не от фреймворка.
+- [app.py](/C:/GitHub/ManualOCR/app.py)
+- [setup.bat](/C:/GitHub/ManualOCR/setup.bat)
+- [start.bat](/C:/GitHub/ManualOCR/start.bat)
+- [manualocr/](/C:/GitHub/ManualOCR/manualocr)
+- [templates/](/C:/GitHub/ManualOCR/templates)
+- [requirements.txt](/C:/GitHub/ManualOCR/requirements.txt)
+- [.env.example](/C:/GitHub/ManualOCR/.env.example)
 
-## Рекомендуемая установка
+Вне репозитория обычно остаются:
 
-1. Создайте виртуальное окружение вне папки проекта, чтобы не раздувать репозиторий:
+- `.env`;
+- виртуальное окружение `.venv`;
+- кеш модели Hugging Face;
+- локальная база `SQLite`;
+- загруженные пользователем сканы.
+
+Это нормально. Для GitHub не нужно коммитить ваши локальные пути или кеши.
+
+Важно: OCR-воркер уже находится внутри проекта в [ocr_worker.py](/C:/GitHub/ManualOCR/manualocr/ocr_worker.py). Вне проекта может находиться только Python-интерпретатор, если вы сами захотите запускать приложение не через локальный `.venv`.
+
+## Самый простой запуск на Windows
+
+После клонирования проекта человеку достаточно:
 
 ```powershell
-C:\Users\{user}\AppData\Local\Programs\Python\Python311\python.exe -m venv C:\Users\{user}\AppData\Local\ManualOCRPython\venv
+cd C:\GitHub\ManualOCR
+.\setup.bat
+.\start.bat
 ```
 
-2. Установите зависимости:
+Что делают скрипты:
+
+- [setup.bat](/C:/GitHub/ManualOCR/setup.bat) создаёт локальный `.venv`, ставит зависимости и копирует `.env.example` в `.env`, если его ещё нет;
+- [start.bat](/C:/GitHub/ManualOCR/start.bat) запускает приложение через локальный `.venv`.
+
+То есть теперь проект можно раздавать через GitHub заметно проще: человеку не нужно руками собирать команды по шагам, если у него уже установлен Python 3.11+.
+
+## Как выкладывать на GitHub
+
+1. Коммитьте код проекта, `.env.example`, `setup.bat`, `start.bat` и документацию.
+2. Не коммитьте `.env`, `.venv`, `storage/manualocr.sqlite3`, `storage/uploads/*` и модельные кеши.
+3. На новой машине пользователь клонирует репозиторий и запускает `setup.bat`, затем `start.bat`.
+
+Пример публикации:
 
 ```powershell
-C:\Users\{user}\AppData\Local\ManualOCRPython\venv\Scripts\python.exe -m pip install --upgrade pip
-C:\Users\{user}\AppData\Local\ManualOCRPython\venv\Scripts\python.exe -m pip install -r requirements.txt
+cd C:\GitHub\ManualOCR
+git add .
+git commit -m "Initial ManualOCR release"
+git branch -M main
+git remote add origin https://github.com/USERNAME/REPO.git
+git push -u origin main
 ```
 
-3. Скопируйте `.env.example` в `.env` и при желании задайте путь кеша модели вне проекта:
+## Ручная установка
+
+Если не хотите использовать `setup.bat`, можно установить всё вручную.
+
+1. Клонируйте репозиторий:
+
+```powershell
+git clone <YOUR_GITHUB_URL> C:\GitHub\ManualOCR
+cd C:\GitHub\ManualOCR
+```
+
+2. Создайте виртуальное окружение:
+
+```powershell
+py -3 -m venv .venv
+```
+
+3. Установите зависимости:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+4. Создайте локальный `.env`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+5. Запустите приложение:
+
+```powershell
+.\.venv\Scripts\python.exe app.py
+```
+
+После запуска откройте [http://127.0.0.1:8000](http://127.0.0.1:8000).
+
+## Настройка `.env`
+
+Базовый вариант:
 
 ```env
-OCR_CACHE_DIR="C:/Users/{user}/AppData/Local/ManualOCRPython/huggingface-cache"
-```
-
-## Запуск
-
-```powershell
-cd C:\GitHub\ManualOCRPython
-C:\Users\{user}\AppData\Local\ManualOCRPython\venv\Scripts\python.exe app.py
-```
-
-После запуска откройте:
-
-- [http://127.0.0.1:8000](http://127.0.0.1:8000)
-
-## Настройки
-
-```env
-APP_NAME="ManualOCR Python"
-SECRET_KEY=
-APP_DEBUG=false
-APP_STORAGE_DIR=
-APP_UPLOAD_DIR=
-APP_DATABASE_PATH=
-MAX_UPLOAD_MB=15
-HISTORY_LIMIT=10
-
-OCR_ENGINE_LABEL="TrOCR"
-OCR_MODEL_NAME="cyrillic-trocr/trocr-handwritten-cyrillic"
-OCR_DEFAULT_LABEL="cyrillic"
+APP_NAME="ManualOCR"
 OCR_DEVICE="cpu"
-OCR_PYTHON_BINARY="C:/Users/{user}/AppData/Local/ManualOCRPython/venv/Scripts/python.exe"
-OCR_CACHE_DIR=
-OCR_MAX_NEW_TOKENS=48
-OCR_NUM_BEAMS=1
-OCR_CPU_THREADS=1
-OCR_CPU_INTEROP_THREADS=1
-OCR_TIMEOUT_SECONDS=90
-OCR_MAX_IMAGE_DIMENSION=1800
-OCR_ENABLE_PREPROCESS=true
+OCR_CACHE_DIR="C:/Users/{user}/AppData/Local/ManualOCR/huggingface-cache"
 ```
 
-## Структура
+Если приложение запускается тем же Python, что и OCR, `OCR_PYTHON_BINARY` можно не заполнять вообще.
 
-- `app.py` — точка входа
-- `manualocr/config.py` — настройки и загрузка `.env`
-- `manualocr/database.py` — работа с SQLite
-- `manualocr/ocr.py` — локальный TrOCR и предобработка изображения
-- `templates/index.html` — интерфейс
+Если нужен отдельный интерпретатор:
+
+```env
+OCR_PYTHON_BINARY="C:/Users/{user}/AppData/Local/ManualOCR/venv/Scripts/python.exe"
+```
+
+Полный пример лежит в [`.env.example`](/C:/GitHub/ManualOCR/.env.example).
+
+Важно: пустые пути в `.env` теперь безопасны. Проект использует значения по умолчанию, а не пытается трактовать пустую строку как путь.
+
+## Структура проекта
+
+- [app.py](/C:/GitHub/ManualOCR/app.py) — точка входа Flask
+- [__init__.py](/C:/GitHub/ManualOCR/manualocr/__init__.py) — создание приложения и маршруты
+- [config.py](/C:/GitHub/ManualOCR/manualocr/config.py) — загрузка настроек из `.env`
+- [database.py](/C:/GitHub/ManualOCR/manualocr/database.py) — работа с SQLite
+- [ocr.py](/C:/GitHub/ManualOCR/manualocr/ocr.py) — запуск OCR и безопасный воркер
+- [ocr_worker.py](/C:/GitHub/ManualOCR/manualocr/ocr_worker.py) — отдельный процесс для TrOCR
+- [index.html](/C:/GitHub/ManualOCR/templates/index.html) — интерфейс
 
 ## Примечания
 
-- первый запуск может быть долгим, потому что Hugging Face скачает веса модели в кеш;
-- по умолчанию проект работает в безопасном режиме: без Flask debug, с одним beam, с одним CPU-потоком и с отдельным OCR-процессом с таймаутом;
+- первый запуск может быть долгим, потому что модель скачивается в локальный кеш;
+- проект работает в безопасном режиме: отдельный OCR-процесс, таймаут и ограничение CPU-потоков;
 - для лучшего качества используйте светлый скан без теней, где в кадре одно слово или одна строка;
-- история и загруженные сканы хранятся в папке `storage`.
+- локальные данные по умолчанию можно хранить вне репозитория.
