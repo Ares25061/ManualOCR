@@ -23,27 +23,27 @@ Python-only версия сервиса для распознавания рук
 1. Создайте виртуальное окружение вне папки проекта, чтобы не раздувать репозиторий:
 
 ```powershell
-C:\Users\Арсений\AppData\Local\Programs\Python\Python311\python.exe -m venv C:\Users\Арсений\AppData\Local\ManualOCRPython\venv
+C:\Users\{user}\AppData\Local\Programs\Python\Python311\python.exe -m venv C:\Users\{user}\AppData\Local\ManualOCRPython\venv
 ```
 
 2. Установите зависимости:
 
 ```powershell
-C:\Users\Арсений\AppData\Local\ManualOCRPython\venv\Scripts\python.exe -m pip install --upgrade pip
-C:\Users\Арсений\AppData\Local\ManualOCRPython\venv\Scripts\python.exe -m pip install -r requirements.txt
+C:\Users\{user}\AppData\Local\ManualOCRPython\venv\Scripts\python.exe -m pip install --upgrade pip
+C:\Users\{user}\AppData\Local\ManualOCRPython\venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 3. Скопируйте `.env.example` в `.env` и при желании задайте путь кеша модели вне проекта:
 
 ```env
-OCR_CACHE_DIR="C:/Users/Арсений/AppData/Local/ManualOCRPython/huggingface-cache"
+OCR_CACHE_DIR="C:/Users/{user}/AppData/Local/ManualOCRPython/huggingface-cache"
 ```
 
 ## Запуск
 
 ```powershell
 cd C:\GitHub\ManualOCRPython
-C:\Users\Арсений\AppData\Local\ManualOCRPython\venv\Scripts\python.exe app.py
+C:\Users\{user}\AppData\Local\ManualOCRPython\venv\Scripts\python.exe app.py
 ```
 
 После запуска откройте:
@@ -66,7 +66,7 @@ OCR_ENGINE_LABEL="TrOCR"
 OCR_MODEL_NAME="cyrillic-trocr/trocr-handwritten-cyrillic"
 OCR_DEFAULT_LABEL="cyrillic"
 OCR_DEVICE="cpu"
-OCR_PYTHON_BINARY="C:/Users/Арсений/AppData/Local/ManualOCRPython/venv/Scripts/python.exe"
+OCR_PYTHON_BINARY="C:/Users/{user}/AppData/Local/ManualOCRPython/venv/Scripts/python.exe"
 OCR_CACHE_DIR=
 OCR_MAX_NEW_TOKENS=48
 OCR_NUM_BEAMS=1
