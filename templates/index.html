@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{{ app_name }}</title>
+        <style>
+            :root{--bg:#f4ecdd;--paper:#fffdf7e8;--ink:#251a16;--muted:#6f5f56;--line:#3e2a2118;--accent:#af5435;--accent-dark:#7e2b1a;--ok:#1f5a40;--warn:#8c6200;--bad:#8b3220;--shadow:0 24px 60px rgba(74,46,35,.12);--r:24px;--r2:16px}
+            *{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:"Trebuchet MS","Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(circle at top left,#ecc88a55,transparent 28%),radial-gradient(circle at 85% 12%,#9ec5a255,transparent 20%),linear-gradient(180deg,#efe6d6,#f7f0e6 42%,#ece1d1)}
+            a{text-decoration:none;color:inherit}h1,h2,h3,p{margin:0}
+            .wrap{width:min(1220px,calc(100% - 28px));margin:0 auto;padding:28px 0 44px}
+            .hero,.card{border:1px solid var(--line);border-radius:calc(var(--r) + 6px);background:var(--paper);box-shadow:var(--shadow);backdrop-filter:blur(16px)}
+            .hero{padding:30px;background:linear-gradient(135deg,#fffaf2f2,#fff3e4e8),var(--paper)}
+            .grid,.hero-grid,.details,.meta,.history{display:grid;gap:20px}
+            .hero-grid{grid-template-columns:minmax(0,1.55fr) minmax(280px,.9fr)}
+            .hero-grid>*,
+            .grid>*,
+            .details>*,
+            .meta>*,
+            .history>*,
+            .head>*,
+            .toolbar>*,
+            .hist-head>*{min-width:0}
+            .tag,.chip,.pill,.engine-pill,.btn{display:inline-flex;align-items:center}
+            .tag{padding:8px 12px;border-radius:999px;background:#ffffffbf;border:1px solid #7e2b1a1f;color:var(--accent-dark);font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+            h1{margin-top:16px;max-width:12ch;font-size:clamp(38px,6vw,70px);line-height:.95;letter-spacing:-.04em}
+            .lead{max-width:720px;margin-top:14px;color:var(--muted);font-size:18px;line-height:1.6}
+            .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+            .chip{max-width:100%;padding:9px 13px;border-radius:999px;background:#fff;border:1px solid #251a1612;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+            .pill{width:max-content;max-width:100%;padding:9px 13px;border-radius:999px;background:#fff;border:1px solid #251a1612;font-size:14px;white-space:nowrap;flex-shrink:0}
+            .status{padding:22px;display:grid;gap:18px}
+            .engine-pill{width:fit-content;max-width:100%;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:700;white-space:normal;overflow-wrap:anywhere}
+            .engine-pill.ok{color:var(--ok);background:#1f5a4017}.engine-pill.bad{color:var(--bad);background:#8b322017}
+            .engine-lines{display:grid;gap:10px;color:var(--muted);font-size:14px;line-height:1.55}.engine-lines strong{color:var(--ink)}
+            .note{padding:16px;border-radius:var(--r2);border:1px solid #af54351a;background:#af54350c;color:var(--muted);line-height:1.6}
+            .grid{grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr);margin-top:24px}
+            .card{padding:26px}
+            .head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+            .title{font-size:24px;line-height:1.1;letter-spacing:-.03em}.sub{margin-top:8px;color:var(--muted);line-height:1.55}
+            .alerts,.form{display:grid;gap:14px}.alert{padding:14px 16px;border-radius:var(--r2);font-size:14px;line-height:1.55}.alert.ok{color:var(--ok);background:#1f5a400f;border:1px solid #1f5a4016}.alert.bad{color:var(--bad);background:#8b32200f;border:1px solid #8b322016}
+            .field{display:grid;gap:8px}.field label{font-size:14px;font-weight:700;color:var(--accent-dark)}
+            .field input{width:100%;padding:14px 16px;border:1px solid #251a161f;border-radius:var(--r2);background:#fff;color:var(--ink);outline:none}
+            .field input:focus{border-color:#af543573;box-shadow:0 0 0 4px #af543514}.field small{color:var(--muted);line-height:1.5}
+            .filebox,.preview,.text{border:1px solid #251a1614;border-radius:20px;background:#fffdf8}
+            .filebox{padding:18px;min-height:92px;background:linear-gradient(180deg,#fff,#f8f0e4);color:var(--muted)}
+            .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+            .btn{justify-content:center;min-height:52px;padding:14px 22px;border:none;border-radius:999px;cursor:pointer;font-weight:700;font-size:15px;transition:transform .16s ease,opacity .16s ease}.btn:hover{transform:translateY(-1px)}.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+            .btn.primary{color:#fff8f3;background:linear-gradient(135deg,var(--accent-dark),var(--accent));box-shadow:0 16px 28px #7e2b1a42}.btn.secondary{color:var(--accent-dark);background:#af54350f;border:1px solid #7e2b1a1f}
+            .details{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:stretch}
+            .preview{min-width:0;min-height:380px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(180deg,#f9f2e8,#fff)}.preview img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+            .empty{padding:26px;color:var(--muted);line-height:1.6;text-align:center}
+            .text{display:flex;flex-direction:column;min-width:0;min-height:380px;overflow:hidden}
+            .toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #251a1614;background:#f7efe5}.toolbar strong{font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-dark)}
+            .content{flex:1;max-width:100%;padding:22px;font-family:Consolas,"Courier New",monospace;font-size:15px;line-height:1.72;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;overflow:auto;scrollbar-gutter:stable}
+            .meta{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}.meta-item{min-width:0;padding:16px;border-radius:var(--r2);background:#ffffffbf;border:1px solid #251a1612}.meta-item span{display:block;margin-bottom:6px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.meta-item strong{display:block;line-height:1.5}
+            .pill.ok{color:var(--ok);background:#1f5a4017}.pill.proc{color:var(--warn);background:#8c620014}.pill.bad{color:var(--bad);background:#8b322017}
+            .history{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;margin-top:20px}.hist{min-width:0;display:grid;align-content:start;gap:14px;padding:20px;border-radius:20px;border:1px solid #251a1612;background:#fff;overflow:hidden;transition:transform .16s ease,border-color .16s ease}.hist:hover,.hist.active{transform:translateY(-2px);border-color:#af543542;background:#fff8f1}.hist-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hist h3{font-size:18px;line-height:1.3}.hist p{color:var(--muted);font-size:14px;line-height:1.55;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4}.hist-meta{display:flex;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:13px}.empty-history{padding:24px;border-radius:20px;border:1px dashed #251a1622;background:#ffffff8c;color:var(--muted);line-height:1.65;text-align:center}
+            .lead,.sub,.note,.alert,.filebox,.engine-lines div,.empty,.empty-history,.meta-item strong,.hist h3,.hist-meta span{overflow-wrap:anywhere;word-break:break-word}
+            .filebox strong{display:block;margin-bottom:8px;color:var(--ink);overflow-wrap:anywhere;word-break:break-word}
+            @media (max-width:1080px){.hero-grid,.grid,.details,.history{grid-template-columns:1fr}}
+            @media (max-width:720px){.wrap{width:min(100% - 18px,100%);padding:18px 0 30px}.hero,.card{padding:22px}h1{font-size:42px}.meta{grid-template-columns:1fr}.head,.toolbar{flex-direction:column;align-items:flex-start}}
+        </style>
+    </head>
+    <body>
+        <main class="wrap">
+            <section class="hero">
+                <div class="hero-grid">
+                    <div>
+                        <span class="tag">ManualOCR • Python</span>
+                        <h1>TrOCR для рукописных сканов</h1>
+                        <p class="lead">
+                            Загрузите изображение с рукописным текстом, запустите локальное распознавание через
+                            трансформерную модель и сразу получите электронную расшифровку. Весь стек теперь полностью
+                            работает на Python, без Laravel и внешних API.
+                        </p>
+                        <div class="chips">
+                            <span class="chip">Форматы: {{ supported_formats | join(', ') }}</span>
+                            <span class="chip">Модель: {{ model_name }}</span>
+                            <span class="chip">Профиль по умолчанию: {{ default_label }}</span>
+                            <span class="chip">Режим: локальный TrOCR</span>
+                        </div>
+                    </div>
+
+                    <aside class="card status">
+                        <span class="engine-pill {{ 'ok' if engine_status.available else 'bad' }}">
+                            {{ 'OCR доступен' if engine_status.available else 'OCR недоступен' }}
+                        </span>
+                        <div class="engine-lines">
+                            <div><strong>Движок:</strong> {{ engine_status.engine }}</div>
+                            <div><strong>Python:</strong> {{ engine_status.binary }}</div>
+                            <div><strong>Статус:</strong> {{ engine_status.message }}</div>
+                        </div>
+                        <div class="note">
+                            {% if engine_status.available %}
+                                Модель рассчитана на кириллическую рукопись. Лучше всего работают светлые сканы без теней,
+                                с одним словом или строкой на кадре. Первый запуск может быть заметно дольше, если веса
+                                модели ещё не скачаны в локальный кеш.
+                            {% else %}
+                                Python-движок ещё не готов. Проверьте зависимости `torch`, `transformers`, `Pillow`,
+                                путь к кешу модели и виртуальное окружение проекта.
+                            {% endif %}
+                        </div>
+                    </aside>
+                </div>
+            </section>
+
+            <section class="grid">
+                <section class="card">
+                    <div class="head">
+                        <div>
+                            <h2 class="title">Загрузка скана</h2>
+                            <p class="sub">Отправьте изображение рукописной страницы. TrOCR использует фиксированную кириллическую модель, а поле ниже служит пометкой для документа.</p>
+                        </div>
+                    </div>
+
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            <div class="alerts">
+                                {% for category, message in messages %}
+                                    <div class="alert {{ 'ok' if category == 'success' else 'bad' }}">{{ message }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+
+                    <form method="POST" action="{{ url_for('create_document') }}" enctype="multipart/form-data" class="form">
+                        <div class="field">
+                            <label for="scan">Скан или фото страницы</label>
+                            <input id="scan" type="file" name="scan" accept=".jpg,.jpeg,.png,.bmp,.tif,.tiff,.webp,image/*">
+                            <small>Поддерживаются изображения до 15 МБ. Лучше всего работают ровные сканы без сильного шума.</small>
+                        </div>
+
+                        <div class="field">
+                            <label for="language">Языковая пометка</label>
+                            <input id="language" type="text" name="language" value="{{ default_label }}" placeholder="cyrillic">
+                            <small>Модель фиксирована: `cyrillic-trocr/trocr-handwritten-cyrillic`. Поле хранится вместе с документом как пометка, например `cyrillic`, `ru` или `mixed`.</small>
+                        </div>
+
+                        <div id="file-preview" class="filebox">Выберите файл, и здесь появится краткая информация о загруженном скане.</div>
+
+                        <div class="actions">
+                            <button class="btn primary" type="submit" {{ '' if engine_status.available else 'disabled' }}>Запустить распознавание</button>
+                            <a class="btn secondary" href="{{ url_for('dashboard') }}">Сбросить выбор</a>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <div class="head">
+                        <div>
+                            <h2 class="title">Результат распознавания</h2>
+                            <p class="sub">Последний выбранный скан, его превью и электронная расшифровка из локальной TrOCR-модели.</p>
+                        </div>
+                        {% if selected_document %}
+                            <span class="pill {{ selected_document.status_class }}">{{ selected_document.status_label }}</span>
+                        {% endif %}
+                    </div>
+
+                    {% if selected_document %}
+                        <div class="details">
+                            <div class="preview">
+                                <img src="{{ url_for('document_file', document_id=selected_document.id) }}" alt="Предпросмотр скана {{ selected_document.original_name }}">
+                            </div>
+
+                            <div class="text">
+                                <div class="toolbar">
+                                    <strong>Электронный текст</strong>
+                                    {% if selected_document.status == 'completed' and selected_document.extracted_text %}
+                                        <button type="button" class="btn secondary" data-copy-text="{{ selected_document.id }}">Скопировать</button>
+                                    {% endif %}
+                                </div>
+
+                                {% if selected_document.status == 'completed' and selected_document.extracted_text %}
+                                    <div class="content" id="recognized-text-{{ selected_document.id }}">{{ selected_document.extracted_text }}</div>
+                                {% elif selected_document.status == 'failed' %}
+                                    <div class="empty">OCR завершился с ошибкой.<br>{{ selected_document.error_message or 'Подробности пока отсутствуют.' }}</div>
+                                {% else %}
+                                    <div class="empty">OCR отработал без системной ошибки, но читаемый текст пока не найден.</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="meta">
+                            <div class="meta-item"><span>Файл</span><strong>{{ selected_document.original_name }}</strong></div>
+                            <div class="meta-item"><span>Языковая пометка</span><strong>{{ selected_document.language }}</strong></div>
+                            <div class="meta-item"><span>OCR-движок</span><strong>{{ selected_document.ocr_engine or 'Не определён' }}</strong></div>
+                            <div class="meta-item"><span>Размер</span><strong>{{ '%.2f'|format(selected_document.size_bytes / 1024 / 1024) }} МБ</strong></div>
+                            <div class="meta-item"><span>Обработан</span><strong>{{ selected_document.processed_at.strftime('%d.%m.%Y %H:%M') if selected_document.processed_at else 'ещё нет' }}</strong></div>
+                            <div class="meta-item"><span>Добавлен</span><strong>{{ selected_document.created_at.strftime('%d.%m.%Y %H:%M') }}</strong></div>
+                        </div>
+                    {% else %}
+                        <div class="empty">Пока нет обработанных сканов. Загрузите первое изображение слева, и здесь появятся превью, статус OCR и расшифровка.</div>
+                    {% endif %}
+                </section>
+            </section>
+
+        </main>
+
+        <script>
+            const fileInput = document.getElementById('scan');
+            const previewBox = document.getElementById('file-preview');
+
+            if (fileInput && previewBox) {
+                fileInput.addEventListener('change', () => {
+                    const file = fileInput.files?.[0];
+                    if (!file) {
+                        previewBox.textContent = 'Выберите файл, и здесь появится краткая информация о загруженном скане.';
+                        return;
+                    }
+
+                    previewBox.innerHTML = `<strong style="display:block;margin-bottom:8px;color:var(--ink)">${file.name}</strong><span>Размер: ${(file.size / 1024 / 1024).toFixed(2)} МБ</span><br><span>Тип: ${file.type || 'не определён'}</span>`;
+                });
+            }
+
+            document.querySelectorAll('[data-copy-text]').forEach((button) => {
+                button.addEventListener('click', async () => {
+                    const source = document.getElementById(`recognized-text-${button.dataset.copyText}`);
+                    if (!source) {
+                        return;
+                    }
+
+                    try {
+                        await navigator.clipboard.writeText(source.textContent.trim());
+                        button.textContent = 'Скопировано';
+                    } catch (error) {
+                        button.textContent = 'Не удалось';
+                    }
+
+                    setTimeout(() => {
+                        button.textContent = 'Скопировать';
+                    }, 1500);
+                });
+            });
+        </script>
+    </body>
+</html>

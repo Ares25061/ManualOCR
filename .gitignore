@@ -1,0 +1,61 @@
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.hypothesis/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Build and packaging
+build/
+dist/
+site/
+pip-wheel-metadata/
+*.egg-info/
+.eggs/
+
+# Test and coverage artifacts
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Runtime files
+*.log
+*.pid
+*.out
+*.err
+*.sqlite3
+*.db
+
+# Local model/cache directories if someone points them into the repo
+.cache/
+huggingface-cache/
+hf-cache/
+models/
+checkpoints/
+
+# Application storage
+/storage/manualocr.sqlite3
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+
+# Editors and OS files
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
